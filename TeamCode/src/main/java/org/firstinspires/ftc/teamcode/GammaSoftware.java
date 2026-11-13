@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -6,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "GammaSoftware", group = "Gamma")
-public class GammaSoftware extends LinearOpMode {
+public class GammaSoftware extends LinearOpMode{
     private DcMotor frontLeftMotor;
     private DcMotor backLeftMotor;
     private DcMotor frontRightMotor;
@@ -15,9 +16,9 @@ public class GammaSoftware extends LinearOpMode {
     private DcMotor intakeMotor2;
     private DcMotorEx launcherMotor;
     private Servo intakeServo;
-    private double launcherVelocity = 1500.0; // Target velocity in ticks/sec
+    private double launcherVelocity = 1560.0; // Target velocity in ticks/sec
 
-    private void initializeMotors() {
+    private void initializeMotors(){
         launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
         intakeMotor = hardwareMap.dcMotor.get("intakeMotor");
         intakeMotor2 = hardwareMap.dcMotor.get("intakeMotor2");
@@ -47,9 +48,9 @@ public class GammaSoftware extends LinearOpMode {
         backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
-    private void doDriving() {
+    private void doDriving(){
         // Forward/backward
-        double y = -gamepad2.left_stick_y;
+        double y = gamepad2.right_trigger - gamepad2.left_trigger;
 
         // Strafe left/right
         double x = gamepad2.left_stick_x * 1.1;
@@ -80,27 +81,27 @@ public class GammaSoftware extends LinearOpMode {
         telemetry.addData("Launcher Actual Velocity", launcherMotor.getVelocity());
     }
 
-    private void doIntake() {
+    private void doIntake(){
         // Right trigger moves ball in, left trigger moves ball out
         double inSpeed = gamepad1.right_trigger - gamepad1.left_trigger;
         intakeMotor.setPower(inSpeed);
-        if (inSpeed > 0.1) {
+        if (inSpeed > 0.1){
             telemetry.addData("Working!", "Working_Right_Trigger");
-        } else if (inSpeed < -0.1) {
+        }else if (inSpeed < -0.1){
             telemetry.addData("Working!", "Working_Left_Trigger");
         }
 
-        if (gamepad1.left_bumper) {
+        if (gamepad1.left_bumper){
             intakeMotor2.setPower(0.1);
-        } else if (gamepad1.right_bumper){
+        }else if (gamepad1.right_bumper){
             intakeMotor2.setPower(-1.0);
-        } else {
+        }else{
             intakeMotor2.setPower(0.0);
         }
 
         if (gamepad2.dpadUpWasPressed()){
             launcherVelocity += 20.0;
-        } if (gamepad2.dpadDownWasPressed()){
+        }if (gamepad2.dpadDownWasPressed()){
             launcherVelocity -= 20.0;
         }
 
@@ -108,51 +109,60 @@ public class GammaSoftware extends LinearOpMode {
             launcherVelocity = 2000;
         }
 
-        if (launcherVelocity < 1200) {
+        if (launcherVelocity < 1200){
             launcherVelocity = 1200;
         }
 
         // A moves launcher at target velocity
-        if (gamepad2.a) {
-            launcherMotor.setVelocity(launcherVelocity);
-            telemetry.addData("Motor", "Working_A");
-        } else if (gamepad2.b) {
+        if (gamepad2.a){
+            launchBall();
+        }else if (gamepad2.b){
             launcherMotor.setVelocity(-launcherVelocity);
-        } else {
+        }else{
             launcherMotor.setVelocity(0.0);
         }
 
-        if (gamepad1.x) {
+        if (gamepad1.x){
             intakeServo.setPosition(1.0);
-        } else {
+        }else{
             intakeServo.setPosition(0.0);
         }
     }
 
-    @Override public void runOpMode() throws InterruptedException {
+    private void launchBall(){
+        launcherMotor.setVelocity(launcherVelocity);
+
+        if(launcherMotor.getVelocity() >= launcherVelocity - 20){
+            intakeMotor2.setPower(-1.0);
+        }
+    }
+
+    @Override public void runOpMode() throws InterruptedException{
         // Initialize hardware ONCE
         initializeMotors();
         telemetry.addLine("Ready!");
         telemetry.update();
         waitForStart();
-        while (opModeIsActive()) {
+        while (opModeIsActive()){
             doDriving();
             doIntake();
             telemetry.update();
         }
-
     }
-
 }
 
-// OPERATOR:
+// OPERATOR, controller 1:
 // INTAKE: right trigger, REVERSE: left trigger,  can change if clicked half way
 // INTAKE 2: right bumper, REVERSE: left bumper, cannot change if clicked half way
 // LAUNCHER: press a to launch, REVERSE: b
 // FLOWER: hold x, release x
 // VELOCITY: dpad up to increase by 20, dpad down to decrease by 20
+// BUTTONS REMAINING: y button, left joystick, right joystick
+// BUTTONS USED: x button, left trigger, right trigger, left bumper, right bumper, dpad
 
-// DRIVER:
+// DRIVER, controller 2:
 // FORWARD: right trigger, BACKWARDS: left trigger,  can change if clicked half way
 // TURNING: right joystick, LEFT: left, RIGHT: right
 // STRAFE, "WEIRD TURN": left joystick, LEFT: left, RIGHT: right
+// BUTTONS REMAINING: x button, y button, a button, b button, left bumper, right bumper, dpad
+// BUTTONS USED: left trigger, right trigger, left joystick, right joystick

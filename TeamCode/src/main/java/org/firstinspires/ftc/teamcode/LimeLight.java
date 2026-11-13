@@ -42,6 +42,7 @@ public class LimeLight extends LinearOpMode {
     private IMU imu;
 
     // Alignment Target & Tuning Parameters
+    // One tile is ~23.5 inches, ~59.69 cm (BioBuzz), 6 by 6 tiles
     private static final double DESIRED_DISTANCE_METERS = 0.30; // 30 cm target distance to AprilTag
     private static final double DISTANCE_TOLERANCE_METERS = 0.02; // 2 cm tolerance
     private static final double STRAFE_TOLERANCE_METERS = 0.02;   // 2 cm tolerance
