@@ -57,9 +57,9 @@ public class auto extends LinearOpMode
             backRightMotor.setPower((y + x - rx) / max);
 
             telemetry.addData("frontLeftMotor", getPos(frontLeftMotor));
-            telemetry.addData("frontLeftMotor", getPos(backLeftMotor));
-            telemetry.addData("frontLeftMotor", getPos(frontRightMotor));
-            telemetry.addData("frontLeftMotor", getPos(backRightMotor));
+            telemetry.addData("back LeftMotor", getPos(backLeftMotor));
+            telemetry.addData("frontrightMoto", getPos(frontRightMotor));
+            telemetry.addData("backrightMotor", getPos(backRightMotor));
             telemetry.update();
             idle();
         }
