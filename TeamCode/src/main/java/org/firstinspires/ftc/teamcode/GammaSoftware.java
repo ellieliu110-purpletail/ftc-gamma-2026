@@ -3,6 +3,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "GammaSoftware", group = "Gamma")
@@ -25,6 +26,7 @@ public class GammaSoftware extends LinearOpMode {
         launcherMotor.setDirection(DcMotor.Direction.FORWARD);
         launcherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcherMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         intakeMotor.setDirection(DcMotor.Direction.FORWARD);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intakeMotor2.setDirection(DcMotor.Direction.REVERSE);
@@ -37,7 +39,7 @@ public class GammaSoftware extends LinearOpMode {
         // Reverse the left side
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
-        frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
+        frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
         // Stop immediately when power is zero
@@ -121,13 +123,14 @@ public class GammaSoftware extends LinearOpMode {
         // A moves launcher at target velocity
         if (gamepad1.a || gamepad2.a) {
             launcherMotor.setVelocity(launcherVelocity);
-            launcherMotor2.setVelocity(launcherVelocity);
+            launcherMotor2.setVelocity(-launcherVelocity * 2);
             telemetry.addData("Motor", "Working_A");
         } else if (gamepad1.b || gamepad2.b) {
             launcherMotor.setVelocity(-launcherVelocity);
-            launcherMotor2.setVelocity(launcherVelocity);
+            launcherMotor2.setVelocity(launcherVelocity * 2);
         } else {
             launcherMotor.setVelocity(0.0);
+            launcherMotor2.setVelocity(0.0);
         }
 
     }
