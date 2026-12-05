@@ -49,26 +49,20 @@ public class auto extends LinearOpMode
     }
     public void move(double y, double x, double rx, int time) {
         // while not out of time be in time
-        while (opModeIsActive() && System.currentTimeMillis() < System.currentTimeMillis() + time) {
-            double max = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-            frontLeftMotor.setPower((y + x + rx) / max);
-            backLeftMotor.setPower((y - x + rx) / max);
-            frontRightMotor.setPower((y - x - rx) / max);
-            backRightMotor.setPower((y + x - rx) / max);
+        double max = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+        frontLeftMotor.setPower((y + x + rx) / max);
+        backLeftMotor.setPower((y - x + rx) / max);
+        frontRightMotor.setPower((y - x - rx) / max);
+        backRightMotor.setPower((y + x - rx) / max);
 
-            telemetry.addData("frontLeftMotor", getPos(frontLeftMotor));
-            telemetry.addData("frontLeftMotor", getPos(backLeftMotor));
-            telemetry.addData("frontLeftMotor", getPos(frontRightMotor));
-            telemetry.addData("frontLeftMotor", getPos(backRightMotor));
-            telemetry.update();
-            idle();
-        }
+        sleep(time);
         // stop moving
         frontLeftMotor.setPower(0);
         backLeftMotor.setPower(0);
         frontRightMotor.setPower(0);
         backRightMotor.setPower(0);
     }
+
     @Override public void runOpMode() throws InterruptedException {
         initializeMotors();
         telemetry.addLine("Ready!");
@@ -76,11 +70,14 @@ public class auto extends LinearOpMode
         waitForStart();
 
         launcherMotor.setVelocity(900.0);
-        move(0, -0.5, 0, 1000);
+        move(1, 0, 0, 1000);
+        move(0,0,0.5, 1000);
+        move(0,0,0, 3000);
         intakeMotor.setPower(1);
         intakeMotor2.setPower(1);
-        move(0,0 ,0, 1000);
-        move(0,0.5,0, 1000);
+        move(0,0,0, 3000);
+        move(0,0,-0.5, 1000);
+        move(-1, 0, 0, 1000);
     }
 
 }

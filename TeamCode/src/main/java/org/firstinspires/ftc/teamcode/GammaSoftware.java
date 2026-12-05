@@ -97,9 +97,9 @@ public class GammaSoftware extends LinearOpMode {
         }
 
         if (gamepad1.left_bumper) {
-            intakeMotor2.setPower(1);
+            intakeMotor2.setPower(0.5);
         } else if (gamepad1.right_bumper){
-            intakeMotor2.setPower(-1.0);
+            intakeMotor2.setPower(-0.5);
         } else {
             intakeMotor2.setPower(0.0);
         }
