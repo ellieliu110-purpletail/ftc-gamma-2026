@@ -3,6 +3,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "GammaSoftware", group = "Gamma")
@@ -23,7 +24,7 @@ public class GammaSoftware extends LinearOpMode {
         intakeMotor = hardwareMap.dcMotor.get("intakeMotor");
         intakeMotor2 = hardwareMap.dcMotor.get("intakeMotor2");
         launcherMotor.setDirection(DcMotor.Direction.FORWARD);
-        launcherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launcherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         launcherMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intakeMotor.setDirection(DcMotor.Direction.FORWARD);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -35,9 +36,9 @@ public class GammaSoftware extends LinearOpMode {
         backRightMotor = hardwareMap.dcMotor.get("backRightMotor");
 
         // Reverse the left side
-        frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
-        frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
+        frontLeftMotor.setDirection(DcMotor.Direction.FORWARD);
+        backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
         // Stop immediately when power is zero
@@ -49,10 +50,11 @@ public class GammaSoftware extends LinearOpMode {
 
     private void doDriving() {
         // Forward/backward
-        double y = -gamepad2.left_stick_y;
+        // double y = -gamepad2.left_stick_y;
+        double y = gamepad2.right_trigger - gamepad2.left_trigger;
 
         // Strafe left/right
-        double x = gamepad2.left_stick_x * 1.1;
+        double x = -gamepad2.left_stick_x * 1.1;
 
         // Rotate
         double rx = gamepad2.right_stick_x;
@@ -121,8 +123,8 @@ public class GammaSoftware extends LinearOpMode {
             launcherMotor.setVelocity(-launcherVelocity);
             launcherMotor2.setVelocity(launcherVelocity * 2);
         } else {
-            launcherMotor.setVelocity(0.0);
-            launcherMotor2.setVelocity(0.0);
+            launcherMotor.setPower(0.0);
+            launcherMotor2.setPower(0);
         }
     }
 
