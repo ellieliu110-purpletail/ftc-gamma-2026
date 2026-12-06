@@ -119,6 +119,26 @@ public class GammaSoftware extends LinearOpMode {
             launcherMotor.setVelocity(launcherVelocity);
             launcherMotor2.setVelocity(-launcherVelocity * 2);
             telemetry.addData("Motor", "Working_A");
+
+            if (launcherMotor.getVelocity() >= launcherVelocity) {
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+                telemetry.addLine("########################################");
+
+            }
+
         } else if (gamepad1.b || gamepad2.b) {
             launcherMotor.setVelocity(-launcherVelocity);
             launcherMotor2.setVelocity(launcherVelocity * 2);
@@ -126,8 +146,7 @@ public class GammaSoftware extends LinearOpMode {
             launcherMotor.setPower(0.0);
             launcherMotor2.setPower(0);
         }
-    }
-
+    } 
     @Override public void runOpMode() throws InterruptedException {
         // Initialize hardware ONCE
         initializeMotors();
