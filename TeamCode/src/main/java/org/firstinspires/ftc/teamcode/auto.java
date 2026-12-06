@@ -5,11 +5,16 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Autonomous(name = "fart", group = "Gamma")
 public class auto extends LinearOpMode
 {
+    private static final Logger log = LoggerFactory.getLogger(auto.class);
     private DcMotor frontLeftMotor;
     private DcMotor backLeftMotor;
     private DcMotor frontRightMotor;
@@ -32,9 +37,9 @@ public class auto extends LinearOpMode
         frontRightMotor = hardwareMap.dcMotor.get("frontRightMotor");
         backRightMotor = hardwareMap.dcMotor.get("backRightMotor");
 
-        // Reverse the left side
-        frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
+        // Reverse the left side0
+        frontLeftMotor.setDirection(DcMotor.Direction.FORWARD);
+        backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
@@ -69,15 +74,19 @@ public class auto extends LinearOpMode
         telemetry.update();
         waitForStart();
 
-        launcherMotor.setVelocity(900.0);
-        move(1, 0, 0, 1000);
-        move(0,0,0.5, 1000);
-        move(0,0,0, 3000);
-        intakeMotor.setPower(1);
-        intakeMotor2.setPower(1);
-        move(0,0,0, 3000);
-        move(0,0,-0.5, 1000);
-        move(-1, 0, 0, 1000);
+        move(0.5,0,0, 1000);
+        move(0,0,0, 1000);
+        move(-0.5,0,0, 1000);
+
+//        launcherMotor.setVelocity(900.0);
+//        move(1, 0, 0, 1000);
+//        move(0,0,0.5, 1000);
+//        move(0,0,0, 3000);
+//        intakeMotor.setPower(1);
+//        intakeMotor2.setPower(1);
+//        move(0,0,0, 3000);
+//        move(0,0,-0.5, 1000);
+//        move(-1, 0, 0, 1000);
     }
 
 }
