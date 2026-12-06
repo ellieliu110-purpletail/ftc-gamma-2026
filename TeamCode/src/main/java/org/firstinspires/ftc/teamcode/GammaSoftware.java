@@ -2,8 +2,10 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorControllerEx;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "GammaSoftware", group = "Gamma")
@@ -17,6 +19,16 @@ public class GammaSoftware extends LinearOpMode {
     private DcMotorEx launcherMotor;
     private DcMotorEx launcherMotor2;
     private double launcherVelocity = 900; // Target velocity in ticks/sec
+
+    // PID
+    int mode = 0;
+    private static final String[] NAMES = {"TARGET", "P", "I", "D", "F"};
+    private static final double[] STEPS = {20, 0.0002, 0.00005, 0.00002, 0.00002};
+    private double Launcher_P;
+    private double Launcher_I;
+    private double Launcher_D;
+    private double Launcher_F;
+    private boolean aWas, upWas, downWas, leftWas, rightWas, xWas;
 
     private void initializeMotors() {
         launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
@@ -37,9 +49,9 @@ public class GammaSoftware extends LinearOpMode {
         backRightMotor = hardwareMap.dcMotor.get("backRightMotor");
 
         // Reverse the left side
-        frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
-        frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
+        frontLeftMotor.setDirection(DcMotor.Direction.FORWARD);
+        backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
         // Stop immediately when power is zero
@@ -47,6 +59,7 @@ public class GammaSoftware extends LinearOpMode {
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
     }
 
     private void doDriving() {
@@ -57,7 +70,6 @@ public class GammaSoftware extends LinearOpMode {
         } else {
             y = gamepad2.right_trigger - gamepad2.left_trigger;
         }
-
 
         // Strafe left/right
         double x = gamepad2.left_stick_x;
@@ -79,6 +91,19 @@ public class GammaSoftware extends LinearOpMode {
         frontRightMotor.setPower(frontRightPower);
         backRightMotor.setPower(backRightPower);
 
+        // get a reference to the motor controller and cast it as an extended functionality controller.
+        // we assume it's a REV Robotics Control Hub or REV Robotics Expansion Hub (which supports the extended controller functions).
+        DcMotorControllerEx motorControllerEx = (DcMotorControllerEx)launcherMotor.getController();
+
+        // get the port number of our configured motor.
+        int motorIndex = ((DcMotorEx)launcherMotor).getPortNumber();
+        // change coefficients.
+        PIDCoefficients pidNew = new PIDCoefficients(Launcher_P, Launcher_I, Launcher_D);
+        //motorControllerEx.setPIDCoefficients(motorIndex, DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
+
+        // re-read coefficients and verify change.
+        PIDCoefficients pidModified = motorControllerEx.getPIDCoefficients(motorIndex, DcMotor.RunMode.RUN_USING_ENCODER);
+
         telemetry.addData("Front Left", frontLeftPower);
         telemetry.addData("Back Left", backLeftPower);
         telemetry.addData("Front Right", frontRightPower);
@@ -86,6 +111,8 @@ public class GammaSoftware extends LinearOpMode {
         telemetry.addData("Tokyo drift", x);
         telemetry.addData("Launcher Target Velocity", launcherVelocity);
         telemetry.addData("Launcher Actual Velocity", launcherMotor.getVelocity());
+        telemetry.addData("P,I,D (modified)", "%.04f, %.04f, %.04f",
+                pidModified.p, pidModified.i, pidModified.d);
     }
 
     private void doIntake() {
@@ -99,35 +126,21 @@ public class GammaSoftware extends LinearOpMode {
         }
 
         if (gamepad1.left_bumper) {
-            intakeMotor2.setPower(0.5);
+            intakeMotor2.setPower(1);
         } else if (gamepad1.right_bumper){
-            intakeMotor2.setPower(-0.5);
+            intakeMotor2.setPower(-1);
         } else {
             intakeMotor2.setPower(0.0);
-        }
-
-        if (gamepad1.dpadUpWasPressed()){
-            launcherVelocity += 20.0;
-        } if (gamepad1.dpadDownWasPressed()){
-            launcherVelocity -= 20.0;
-        }
-
-        if (launcherVelocity > 2000){
-            launcherVelocity = 2000;
-        }
-
-        if (launcherVelocity < 0) {
-            launcherVelocity = 0;
         }
 
         // A moves launcher at target velocity
         if (gamepad1.a || gamepad2.a) {
             launcherMotor.setVelocity(launcherVelocity);
-            launcherMotor2.setVelocity(-launcherVelocity * 2);
+            launcherMotor2.setVelocity(-launcherVelocity * 2.5);
             telemetry.addData("Motor", "Working_A");
         } else if (gamepad1.b || gamepad2.b) {
             launcherMotor.setVelocity(-launcherVelocity);
-            launcherMotor2.setVelocity(launcherVelocity * 2);
+            launcherMotor2.setVelocity(launcherVelocity * 2.5);
         } else {
             launcherMotor.setVelocity(0.0);
             launcherMotor2.setVelocity(0.0);
@@ -142,6 +155,7 @@ public class GammaSoftware extends LinearOpMode {
         telemetry.update();
         waitForStart();
         while (opModeIsActive()) {
+            changeVPID();
             doDriving();
             doIntake();
             telemetry.update();
@@ -149,6 +163,68 @@ public class GammaSoftware extends LinearOpMode {
 
     }
 
+    private void changeVPID(){
+        if (gamepad1.dpadRightWasPressed()){
+            mode ++;
+            if (mode > 4){
+                mode = 0;
+            }
+        }
+
+        if (gamepad1.dpadRightWasPressed()){
+            mode --;
+            if (mode < 0){
+                mode = 4;
+            }
+        }
+
+        if (gamepad1.dpadUpWasPressed()){
+            // Velocity
+            if (mode == 0) {
+                launcherVelocity += STEPS[0];
+
+                if (launcherVelocity > 2000){
+                    launcherVelocity = 2000;
+                }
+            }
+            // P
+            if (mode == 1){
+                Launcher_P += STEPS[mode];
+            }
+            if (mode == 2){
+                Launcher_I += STEPS[mode];
+            }
+            if (mode == 3){
+                Launcher_D += STEPS[mode];
+            }
+            if (mode == 4){
+                Launcher_F += STEPS[mode];
+            }
+        } if (gamepad1.dpadDownWasPressed()) {
+            // Velocity
+            if (mode == 0) {
+                launcherVelocity -= STEPS[0];
+
+                if (launcherVelocity < 0) {
+                    launcherVelocity = 0;
+                }
+            }
+            if (mode == 1){
+                Launcher_P -= STEPS[mode];
+            }
+            if (mode == 2){
+                Launcher_I -= STEPS[mode];
+            }
+            if (mode == 3){
+                Launcher_D -= STEPS[mode];
+            }
+            if (mode == 4){
+                Launcher_F -= STEPS[mode];
+            }
+        }
+
+        telemetry.addData("Mode:", NAMES[mode]);
+    }
 }
 
 // OPERATOR:
