@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
-
 import java.util.Locale;
 
 // tile is 23 1/2 inch square, one unit is 47/2 inches (23.5 inches)
@@ -37,17 +36,20 @@ public class F_G_try extends LinearOpMode {
     private DcMotor backLeftMotor;
     private DcMotor frontRightMotor;
     private DcMotor backRightMotor;
-    private DcMotor intakeMotor;
+    /*
+    // private DcMotor intakeMotor;
     private DcMotor intakeMotor2;
     private DcMotorEx launcherMotor;
     private Servo intakeServo;
-    private double launcherVelocity = 1400.0; // Target velocity in ticks/sec
+    */
+
+    private double launcherVelocity = 1560.0; // Target velocity in ticks/sec
 
 
     private void initializeMotorsDrive() {
         telemetry.addLine("Initializing Motors...");
         telemetry.update();
-        launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
+     /* launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
         intakeMotor = hardwareMap.dcMotor.get("intakeMotor");
         intakeMotor2 = hardwareMap.dcMotor.get("intakeMotor2");
         intakeServo = hardwareMap.get(Servo.class, "intakeServo");
@@ -58,6 +60,7 @@ public class F_G_try extends LinearOpMode {
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intakeMotor2.setDirection(DcMotor.Direction.REVERSE);
         intakeMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+      */
 
         frontLeftMotor = hardwareMap.dcMotor.get("frontLeftMotor");
         backLeftMotor = hardwareMap.dcMotor.get("backLeftMotor");
@@ -146,16 +149,14 @@ public class F_G_try extends LinearOpMode {
         sleep(10);
     }
 
-    private void launchBalls(){
+   /* private void launchBalls(){
         launcherMotor.setVelocity(launcherVelocity);
         sleep(500);
         intakeMotor2.setPower(1.0);
         sleep(500);
         launcherMotor.setVelocity(0.0);
         intakeMotor2.setPower(0.0);
-    }
-
-
+    } */
 
     private void pathfinding( int xdes, int ydes) {
         int x1 = 0;
@@ -205,6 +206,8 @@ public class F_G_try extends LinearOpMode {
         telemetry.addLine(String.format(Locale.US, "Arrived at destination: (%d, %d)", currentX, currentY));
         telemetry.update();
     }
+    /* front right motor is port three
+    */
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -213,7 +216,7 @@ public class F_G_try extends LinearOpMode {
         telemetry.update();
         waitForStart();
         telemetry.update();
-        launchBalls();
+        telemetry.addLine("Should have shot!");
         telemetry.addLine("Shot!");
         telemetry.update();
         pathfinding(3, 0);
@@ -221,7 +224,8 @@ public class F_G_try extends LinearOpMode {
         x_facing_backward = true;
         pathfinding(2,0);
         pathfinding(0, 3);
-        launchBalls();
+        telemetry.addLine("Should have shot!");
+        telemetry.update();
         pathfinding(2, 0);
     }
 }
