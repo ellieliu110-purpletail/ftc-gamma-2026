@@ -136,11 +136,11 @@ public class GammaSoftware extends LinearOpMode {
         // A moves launcher at target velocity
         if (gamepad1.a || gamepad2.a) {
             launcherMotor.setVelocity(launcherVelocity);
-            launcherMotor2.setVelocity(-launcherVelocity * 2.5);
+            launcherMotor2.setVelocity(-launcherVelocity * 1.5);
             telemetry.addData("Motor", "Working_A");
         } else if (gamepad1.b || gamepad2.b) {
             launcherMotor.setVelocity(-launcherVelocity);
-            launcherMotor2.setVelocity(launcherVelocity * 2.5);
+            launcherMotor2.setVelocity(launcherVelocity * 1.5);
         } else {
             launcherMotor.setVelocity(0.0);
             launcherMotor2.setVelocity(0.0);
